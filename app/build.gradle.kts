@@ -53,6 +53,10 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.navigation.compose)
+
+    // Dependency injection
+    implementation(libs.koin.android)
 
     // JVM tests
     testImplementation(libs.junit.jupiter)

@@ -1,4 +1,4 @@
-package com.juanjoserejon.serieradar.ui.theme
+package com.juanjoserejon.serieradar.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 

@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">SerieRadar</string>
+    <string name="search_series">Buscar series</string>
 </resources>
