@@ -40,6 +40,7 @@ android {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    jvmArgs("-XX:+EnableDynamicAgentLoading", "-Xshare:off")
 }
 
 dependencies {
@@ -58,7 +59,12 @@ dependencies {
     // Dependency injection
     implementation(libs.koin.android)
 
+    // Concurrency and immutable collections
+    implementation(libs.kotlinx.coroutines.android)
+
     // JVM tests
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.kotlin.test.junit5)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
 }
