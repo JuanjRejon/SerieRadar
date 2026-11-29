@@ -1,14 +1,28 @@
 <resources>
     <string name="app_name">SerieRadar</string>
     <string name="search_series">Buscar series</string>
+    <string name="search_clear_query">Limpiar búsqueda</string>
     <string name="search_initial">Escribe el nombre de una serie para empezar.</string>
     <string name="search_loading">Buscando series…</string>
     <string name="search_no_results">No se encontraron series.</string>
-    <string name="search_retry">Reintentar</string>
+    <string name="retry">Reintentar</string>
+    <string name="search_open_detail">Ver detalle de la serie</string>
     <string name="search_error">No se pudo completar la búsqueda.</string>
-    <string name="search_error_connection">No se pudo conectar con TVmaze. Comprueba tu conexión e inténtalo de nuevo.</string>
-    <string name="search_error_invalid_response">TVmaze devolvió una respuesta que no se pudo leer.</string>
-    <string name="search_error_rate_limited">TVmaze ha limitado temporalmente las peticiones. Espera un poco antes de reintentar.</string>
+    <string name="tvmaze_error_connection">No se pudo conectar con TVmaze. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="tvmaze_error_invalid_response">TVmaze devolvió una respuesta que no se pudo leer.</string>
+    <string name="tvmaze_error_rate_limited">TVmaze ha limitado temporalmente las peticiones. Espera un poco antes de reintentar.</string>
     <string name="tvmaze_credit">Datos: TVmaze</string>
     <string name="tvmaze_home_url" translatable="false">https://www.tvmaze.com/</string>
+    <string name="tvmaze_data_license">Datos adaptados · CC BY-SA 4.0</string>
+    <string name="tvmaze_data_license_url" translatable="false">https://creativecommons.org/licenses/by-sa/4.0/</string>
+    <string name="detail_title">Detalle de la serie</string>
+    <string name="detail_back">Volver</string>
+    <string name="detail_loading">Cargando detalle…</string>
+    <string name="detail_not_found">No se encontró la serie.</string>
+    <string name="detail_error">No se pudo cargar el detalle de la serie.</string>
+    <string name="detail_poster">Póster de %1$s</string>
+    <string name="detail_genres">Géneros: %1$s</string>
+    <string name="detail_language">Idioma: %1$s</string>
+    <string name="detail_premiered">Estreno: %1$s</string>
+    <string name="detail_status">Estado: %1$s</string>
 </resources>

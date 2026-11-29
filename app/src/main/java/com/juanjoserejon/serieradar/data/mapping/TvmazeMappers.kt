@@ -5,6 +5,7 @@ import com.juanjoserejon.serieradar.data.remote.dto.TvmazeShowDetailDto
 import com.juanjoserejon.serieradar.data.remote.dto.TvmazeShowSummaryDto
 import com.juanjoserejon.serieradar.domain.model.TvShowDetail
 import com.juanjoserejon.serieradar.domain.model.TvShowSummary
+import kotlinx.collections.immutable.toImmutableList
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 private val premiereDatePattern = Regex("""\d{4}-\d{2}-\d{2}""")
@@ -32,7 +33,7 @@ internal fun TvmazeShowDetailDto.toDomain(): TvShowDetail? {
     return TvShowDetail(
         id = id,
         name = name,
-        genres = genres.orEmpty(),
+        genres = genres.orEmpty().toImmutableList(),
         language = language?.takeUnless { it.isBlank() },
         premiereDate = premiered.asPremiereDate(),
         status = status?.takeUnless { it.isBlank() },

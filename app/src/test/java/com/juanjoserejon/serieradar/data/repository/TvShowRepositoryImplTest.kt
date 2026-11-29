@@ -106,4 +106,23 @@ class TvShowRepositoryImplTest {
         val loadedDetail = assertIs<DomainResult.Success<TvShowDetail>>(result).value
         assertEquals(medium, loadedDetail.imageUrl)
     }
+
+    @Test
+    fun `GIVEN mutable API genres WHEN loading detail THEN it returns an immutable snapshot`() = runTest {
+        // Given
+        val genres = mutableListOf("Comedy")
+        coEvery { remote.getTvShowDetail(detail.id) } returns RemoteResult.Success(
+            detail.copy(
+                genres = genres,
+            ),
+        )
+
+        // When
+        val result = repository.getTvShowDetail(detail.id)
+        genres.clear()
+
+        // Then
+        val loadedDetail = assertIs<DomainResult.Success<TvShowDetail>>(result).value
+        assertEquals(listOf("Comedy"), loadedDetail.genres)
+    }
 }

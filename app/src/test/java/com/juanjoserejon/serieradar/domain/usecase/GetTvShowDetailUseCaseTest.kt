@@ -7,6 +7,7 @@ import com.juanjoserejon.serieradar.domain.repository.TvShowRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,7 +22,7 @@ class GetTvShowDetailUseCaseTest {
         val tvShow = TvShowDetail(
             id = 526,
             name = "The Office",
-            genres = listOf("Comedy"),
+            genres = persistentListOf("Comedy"),
             language = "English",
             premiereDate = "2005-03-24",
             status = "Ended",

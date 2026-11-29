@@ -31,6 +31,17 @@ object SearchContract {
             val query: String,
         ) : UiAction
 
+        data object ClearClick : UiAction
         data object RetryClick : UiAction
+
+        data class ItemClick(
+            val tvShowId: Int,
+        ) : UiAction
+    }
+
+    sealed interface UiEffect {
+        data class NavigateToDetail(
+            val tvShowId: Int,
+        ) : UiEffect
     }
 }

@@ -76,6 +76,8 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
 
     // Networking, serialization and images
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
     implementation(libs.retrofit.core)
@@ -88,6 +90,7 @@ dependencies {
     // Dependency injection
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
+    implementation(libs.koin.annotations)
 
     // Concurrency and immutable collections
     implementation(libs.kotlinx.collections.immutable)
@@ -99,4 +102,5 @@ dependencies {
     testImplementation(libs.kotlin.test.junit5)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockk)
+    testImplementation(libs.turbine)
 }

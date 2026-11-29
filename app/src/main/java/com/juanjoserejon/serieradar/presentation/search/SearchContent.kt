@@ -1,6 +1,6 @@
 package com.juanjoserejon.serieradar.presentation.search
 
-import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -14,6 +14,8 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedTextField
@@ -22,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +36,7 @@ import com.juanjoserejon.serieradar.R
 import com.juanjoserejon.serieradar.domain.model.DomainError
 import com.juanjoserejon.serieradar.domain.model.TvShowSummary
 import com.juanjoserejon.serieradar.presentation.AttributionLink
+import com.juanjoserejon.serieradar.presentation.messageRes
 import com.juanjoserejon.serieradar.presentation.search.SearchContract.Content
 import com.juanjoserejon.serieradar.presentation.search.SearchContract.UiAction
 import com.juanjoserejon.serieradar.presentation.search.SearchContract.UiState
@@ -66,6 +70,18 @@ internal fun SearchContent(
                 state = queryField,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.search_series)) },
+                trailingIcon = if (queryField.text.isNotEmpty()) {
+                    {
+                        IconButton(onClick = { onAction(UiAction.ClearClick) }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_clear),
+                                contentDescription = stringResource(R.string.search_clear_query),
+                            )
+                        }
+                    }
+                } else {
+                    null
+                },
                 lineLimits = TextFieldLineLimits.SingleLine,
             )
 
@@ -84,7 +100,10 @@ internal fun SearchContent(
                 }
 
                 is Content.Results -> {
-                    SearchResults(shows = content.shows)
+                    SearchResults(
+                        shows = content.shows,
+                        onItemClick = { id -> onAction(UiAction.ItemClick(id)) },
+                    )
                 }
 
                 Content.NoResults -> {
@@ -92,9 +111,9 @@ internal fun SearchContent(
                 }
 
                 is Content.Error -> {
-                    Text(stringResource(content.error.searchMessage()))
+                    Text(stringResource(content.error.messageRes(R.string.search_error)))
                     Button(onClick = { onAction(UiAction.RetryClick) }) {
-                        Text(stringResource(R.string.search_retry))
+                        Text(stringResource(R.string.retry))
                     }
                 }
             }
@@ -105,6 +124,7 @@ internal fun SearchContent(
 @Composable
 private fun SearchResults(
     shows: ImmutableList<TvShowSummary>,
+    onItemClick: (Int) -> Unit,
 ) {
     LazyColumn(modifier = Modifier.fillMaxWidth()) {
         items(
@@ -114,6 +134,10 @@ private fun SearchResults(
         ) { show ->
             val year = show.premiereYear
             ListItem(
+                modifier = Modifier.clickable(
+                    onClickLabel = stringResource(R.string.search_open_detail),
+                    onClick = { onItemClick(show.id) },
+                ),
                 supportingContent = if (year != null) {
                     { Text(year.toString()) }
                 } else null,
@@ -127,25 +151,6 @@ private fun SearchResults(
                 url = stringResource(R.string.tvmaze_home_url),
             )
         }
-    }
-}
-
-@StringRes
-private fun DomainError.Recoverable.searchMessage(): Int = when (this) {
-    DomainError.NoConnection -> {
-        R.string.search_error_connection
-    }
-
-    DomainError.InvalidResponse -> {
-        R.string.search_error_invalid_response
-    }
-
-    is DomainError.RateLimited -> {
-        R.string.search_error_rate_limited
-    }
-
-    DomainError.ServiceUnavailable -> {
-        R.string.search_error
     }
 }
 

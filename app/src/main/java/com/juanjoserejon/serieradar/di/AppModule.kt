@@ -17,6 +17,7 @@ import com.juanjoserejon.serieradar.domain.usecase.GetTvShowDetailUseCase
 import com.juanjoserejon.serieradar.domain.usecase.GetTvShowDetailUseCaseImpl
 import com.juanjoserejon.serieradar.domain.usecase.SearchTvShowsUseCase
 import com.juanjoserejon.serieradar.domain.usecase.SearchTvShowsUseCaseImpl
+import com.juanjoserejon.serieradar.presentation.detail.DetailViewModel
 import com.juanjoserejon.serieradar.presentation.search.SearchViewModel
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -49,6 +50,7 @@ internal val appModule = module {
     factory<GetTvShowDetailUseCase> { create(::GetTvShowDetailUseCaseImpl) }
 
     viewModel<SearchViewModel>()
+    viewModel<DetailViewModel>()
 }
 
 private fun createJson(): Json = Json { ignoreUnknownKeys = true }

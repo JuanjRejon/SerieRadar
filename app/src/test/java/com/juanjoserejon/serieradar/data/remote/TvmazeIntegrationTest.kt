@@ -10,6 +10,7 @@ import com.juanjoserejon.serieradar.domain.model.TvShowDetail
 import com.juanjoserejon.serieradar.domain.model.TvShowSummary
 import com.juanjoserejon.serieradar.domain.usecase.GetTvShowDetailUseCase
 import com.juanjoserejon.serieradar.domain.usecase.SearchTvShowsUseCase
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.test.runTest
 import okhttp3.Dispatcher
 import okhttp3.Interceptor
@@ -107,7 +108,7 @@ class TvmazeIntegrationTest {
         val expected = TvShowDetail(
             id = 526,
             name = "The Office",
-            genres = listOf("Comedy"),
+            genres = persistentListOf("Comedy"),
             language = "English",
             premiereDate = "2005-03-24",
             status = "Ended",

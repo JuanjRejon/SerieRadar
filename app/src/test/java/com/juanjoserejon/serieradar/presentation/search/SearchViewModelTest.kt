@@ -1,12 +1,14 @@
 package com.juanjoserejon.serieradar.presentation.search
 
 import androidx.lifecycle.viewModelScope
+import app.cash.turbine.test
 import com.juanjoserejon.serieradar.domain.model.DomainError
 import com.juanjoserejon.serieradar.domain.model.DomainResult
 import com.juanjoserejon.serieradar.domain.model.TvShowSummary
 import com.juanjoserejon.serieradar.domain.usecase.SearchTvShowsUseCase
 import com.juanjoserejon.serieradar.presentation.search.SearchContract.Content
 import com.juanjoserejon.serieradar.presentation.search.SearchContract.UiAction
+import com.juanjoserejon.serieradar.presentation.search.SearchContract.UiEffect
 import com.juanjoserejon.serieradar.presentation.search.SearchContract.UiState
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -244,5 +246,97 @@ class SearchViewModelTest {
         assertEquals(immediateState, viewModel.uiState.value)
         assertTrue(cancelled.isCompleted)
         coVerify(exactly = 1) { searchTvShows(any()) }
+    }
+
+    @Test
+    fun `GIVEN a suspended search WHEN clearing the query THEN it resets immediately and cancels the request`() = runTest(dispatcher) {
+        // Given
+        val query = "The Office"
+        val cancelled = CompletableDeferred<Unit>()
+        coEvery { searchTvShows(query) } coAnswers {
+            try {
+                awaitCancellation()
+            } finally {
+                cancelled.complete(Unit)
+            }
+        }
+        viewModel.onAction(UiAction.QueryChange(query))
+        advanceUntilIdle()
+
+        // When
+        viewModel.onAction(UiAction.ClearClick)
+        val immediateState = viewModel.uiState.value
+        runCurrent()
+
+        // Then
+        assertEquals(UiState(), immediateState)
+        assertEquals(immediateState, viewModel.uiState.value)
+        assertTrue(cancelled.isCompleted)
+        coVerify(exactly = 1) { searchTvShows(any()) }
+    }
+
+    @Test
+    fun `GIVEN results with the same title WHEN selecting a result THEN it navigates with its ID`() = runTest(dispatcher) {
+        // Given
+        val query = "The Office"
+        val selected = office.copy(
+            id = 1292,
+            premiereYear = 2001,
+        )
+        val shows = persistentListOf(office, selected)
+        coEvery { searchTvShows(query) } returns DomainResult.Success(shows)
+        viewModel.onAction(UiAction.QueryChange(query))
+        advanceUntilIdle()
+
+        viewModel.uiEffects.test {
+            // When
+            viewModel.onAction(UiAction.ItemClick(selected.id))
+
+            // Then
+            assertEquals(UiEffect.NavigateToDetail(selected.id), awaitItem())
+            assertEquals(UiState(query, Content.Results(shows)), viewModel.uiState.value)
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `GIVEN a selection before collecting WHEN a collector starts THEN it receives the navigation once`() = runTest(dispatcher) {
+        // Given
+        val query = "The Office"
+        coEvery { searchTvShows(query) } returns DomainResult.Success(listOf(office))
+        viewModel.onAction(UiAction.QueryChange(query))
+        advanceUntilIdle()
+        viewModel.onAction(UiAction.ItemClick(office.id))
+
+        // When
+        viewModel.uiEffects.test {
+            val effect = awaitItem()
+
+            // Then
+            assertEquals(UiEffect.NavigateToDetail(office.id), effect)
+        }
+        viewModel.uiEffects.test {
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `GIVEN a new query replaced the results WHEN selecting an old result THEN it does not navigate`() = runTest(dispatcher) {
+        // Given
+        val query = "The Office"
+        val newQuery = "Severance"
+        coEvery { searchTvShows(query) } returns DomainResult.Success(listOf(office))
+        coEvery { searchTvShows(newQuery) } returns DomainResult.Success(emptyList())
+        viewModel.onAction(UiAction.QueryChange(query))
+        advanceUntilIdle()
+        viewModel.onAction(UiAction.QueryChange(newQuery))
+
+        viewModel.uiEffects.test {
+            // When
+            viewModel.onAction(UiAction.ItemClick(office.id))
+
+            // Then
+            expectNoEvents()
+        }
     }
 }
