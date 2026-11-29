@@ -5,6 +5,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.juanjoserejon.serieradar.presentation.search.SearchScreen
+import com.juanjoserejon.serieradar.presentation.search.SearchViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 private const val SEARCH_ROUTE = "search"
 
@@ -14,7 +16,7 @@ fun AppNavHost() {
 
     NavHost(navController = navController, startDestination = SEARCH_ROUTE) {
         composable(SEARCH_ROUTE) {
-            SearchScreen()
+            SearchScreen(viewModel = koinViewModel<SearchViewModel>())
         }
     }
 }

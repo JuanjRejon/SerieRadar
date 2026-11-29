@@ -1,50 +1,32 @@
 package com.juanjoserejon.serieradar.presentation.search
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import com.juanjoserejon.serieradar.R
-import com.juanjoserejon.serieradar.presentation.theme.SerieRadarTheme
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.juanjoserejon.serieradar.presentation.search.SearchContract.UiAction
 
 @Composable
 fun SearchScreen(
+    viewModel: SearchViewModel,
     modifier: Modifier = Modifier,
 ) {
-    val query = rememberTextFieldState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val queryField = rememberTextFieldState(initialText = uiState.query)
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.app_name)) })
+    LaunchedEffect(queryField, viewModel) {
+        snapshotFlow { queryField.text.toString() }.collect { query ->
+            viewModel.onAction(UiAction.QueryChange(query))
         }
-    ) { innerPadding ->
-        OutlinedTextField(
-            state = query,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            label = { Text(stringResource(R.string.search_series)) },
-            lineLimits = TextFieldLineLimits.SingleLine
-        )
     }
-}
 
-@Preview(showBackground = true)
-@Composable
-private fun SearchScreenPreview() {
-    SerieRadarTheme {
-        SearchScreen()
-    }
+    SearchContent(
+        uiState = uiState,
+        queryField = queryField,
+        modifier = modifier,
+        onAction = viewModel::onAction,
+    )
 }

@@ -84,7 +84,11 @@ class TvShowRepositoryImplTest {
         // Given
         val medium = "https://static.tvmaze.com/poster-medium.jpg"
         val image = TvmazeImageDto(original = "http://static.tvmaze.com/poster.jpg", medium = medium)
-        coEvery { remote.getTvShowDetail(detail.id) } returns RemoteResult.Success(detail.copy(image = image))
+        coEvery { remote.getTvShowDetail(detail.id) } returns RemoteResult.Success(
+            detail.copy(
+                image = image,
+            ),
+        )
 
         // When
         val result = repository.getTvShowDetail(detail.id)
