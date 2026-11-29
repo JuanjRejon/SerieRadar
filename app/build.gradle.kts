@@ -1,6 +1,12 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.koin.compiler)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+koinCompiler {
+    compileSafety = true
 }
 
 android {
@@ -34,7 +40,18 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
     buildFeatures {
+        buildConfig = true
         compose = true
+    }
+}
+
+configurations.configureEach {
+    if (name.endsWith("UnitTestRuntimeClasspath")) {
+        resolutionStrategy.dependencySubstitution {
+            substitute(module("com.squareup.okhttp3:okhttp"))
+                .using(module("com.squareup.okhttp3:okhttp-jvm:${libs.versions.okhttp.get()}"))
+                .because("Local unit tests run on the JVM")
+        }
     }
 }
 
@@ -56,11 +73,18 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.navigation.compose)
 
+    // Networking, serialization and images
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
+    implementation(libs.okhttp)
+    implementation(libs.retrofit.core)
+
     // Dependency injection
     implementation(libs.koin.android)
 
     // Concurrency and immutable collections
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.core)
 
     // JVM tests
     testImplementation(libs.junit.jupiter)

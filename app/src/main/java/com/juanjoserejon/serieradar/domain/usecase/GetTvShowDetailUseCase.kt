@@ -12,5 +12,7 @@ interface GetTvShowDetailUseCase {
      * @return The TV show detail or a typed failure. A non-positive ID returns
      * [DomainError.InvalidTvShowId] without calling the repository.
      */
-    suspend operator fun invoke(id: Int): DomainResult<TvShowDetail>
+    suspend operator fun invoke(
+        id: Int,
+    ): DomainResult<TvShowDetail>
 }

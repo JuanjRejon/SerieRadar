@@ -6,8 +6,12 @@ import com.juanjoserejon.serieradar.domain.model.TvShowSummary
 
 interface TvShowRepository {
     /** Normalizes [query] and returns matching TV shows in relevance order. */
-    suspend fun searchTvShows(query: String): DomainResult<List<TvShowSummary>>
+    suspend fun searchTvShows(
+        query: String,
+    ): DomainResult<List<TvShowSummary>>
 
     /** Loads the TV show identified by [id] independently of any search results. */
-    suspend fun getTvShowDetail(id: Int): DomainResult<TvShowDetail>
+    suspend fun getTvShowDetail(
+        id: Int,
+    ): DomainResult<TvShowDetail>
 }

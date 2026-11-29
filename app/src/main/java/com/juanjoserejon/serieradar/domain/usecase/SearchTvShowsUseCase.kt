@@ -11,5 +11,7 @@ interface SearchTvShowsUseCase {
      * @return Matches in relevance order or a typed failure. A blank query returns an empty list
      * without calling the repository.
      */
-    suspend operator fun invoke(query: String): DomainResult<List<TvShowSummary>>
+    suspend operator fun invoke(
+        query: String,
+    ): DomainResult<List<TvShowSummary>>
 }

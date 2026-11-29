@@ -12,5 +12,5 @@ data class TvShowDetail(
     val premiereDate: String?,
     val status: String?,
     val imageUrl: String?,
-    val sourceUrl: String
+    val sourceUrl: String,
 )

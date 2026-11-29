@@ -18,7 +18,9 @@ import com.juanjoserejon.serieradar.R
 import com.juanjoserejon.serieradar.presentation.theme.SerieRadarTheme
 
 @Composable
-fun SearchScreen(modifier: Modifier = Modifier) {
+fun SearchScreen(
+    modifier: Modifier = Modifier,
+) {
     val query = rememberTextFieldState()
 
     Scaffold(

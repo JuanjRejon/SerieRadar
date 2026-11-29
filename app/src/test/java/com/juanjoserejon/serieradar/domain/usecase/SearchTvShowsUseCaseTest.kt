@@ -1,11 +1,9 @@
-package com.juanjoserejon.serieradar
+package com.juanjoserejon.serieradar.domain.usecase
 
 import com.juanjoserejon.serieradar.domain.model.DomainResult
 import com.juanjoserejon.serieradar.domain.model.DomainError
 import com.juanjoserejon.serieradar.domain.model.TvShowSummary
 import com.juanjoserejon.serieradar.domain.repository.TvShowRepository
-import com.juanjoserejon.serieradar.domain.usecase.SearchTvShowsUseCase
-import com.juanjoserejon.serieradar.domain.usecase.SearchTvShowsUseCaseImpl
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
