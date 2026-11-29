@@ -1,6 +1,8 @@
 package com.juanjoserejon.serieradar.data.remote
 
 import com.juanjoserejon.serieradar.BuildConfig
+import com.juanjoserejon.serieradar.data.local.FakeSearchCacheDataSource
+import com.juanjoserejon.serieradar.data.local.SearchCacheDataSource
 import com.juanjoserejon.serieradar.di.appModule
 import com.juanjoserejon.serieradar.domain.model.DomainError
 import com.juanjoserejon.serieradar.domain.model.DomainResult
@@ -8,8 +10,6 @@ import com.juanjoserejon.serieradar.domain.model.TvShowDetail
 import com.juanjoserejon.serieradar.domain.model.TvShowSummary
 import com.juanjoserejon.serieradar.domain.usecase.GetTvShowDetailUseCase
 import com.juanjoserejon.serieradar.domain.usecase.SearchTvShowsUseCase
-import java.net.UnknownHostException
-import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.test.runTest
 import okhttp3.Dispatcher
 import okhttp3.Interceptor
@@ -21,6 +21,8 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
+import java.net.UnknownHostException
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -181,6 +183,11 @@ class TvmazeIntegrationTest {
             .dispatcher(dispatcher)
             .addInterceptor(interceptor)
             .build()
-        application.modules(module { single { client } })
+        application.modules(
+            module {
+                single { client }
+                single<SearchCacheDataSource> { FakeSearchCacheDataSource() }
+            },
+        )
     }
 }

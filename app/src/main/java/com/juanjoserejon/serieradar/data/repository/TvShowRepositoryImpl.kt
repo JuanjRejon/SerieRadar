@@ -1,5 +1,7 @@
 package com.juanjoserejon.serieradar.data.repository
 
+import com.juanjoserejon.serieradar.data.local.SearchCacheDataSource
+import com.juanjoserejon.serieradar.data.local.SearchCacheEntry
 import com.juanjoserejon.serieradar.data.mapping.toDomain
 import com.juanjoserejon.serieradar.data.remote.RemoteResult
 import com.juanjoserejon.serieradar.data.remote.TvShowDataSource
@@ -10,9 +12,18 @@ import com.juanjoserejon.serieradar.domain.model.TvShowSummary
 import com.juanjoserejon.serieradar.domain.repository.TvShowRepository
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+
+private val DEFAULT_CACHE_TTL = 3.minutes
 
 internal class TvShowRepositoryImpl(
     private val remote: TvShowDataSource,
+    private val cache: SearchCacheDataSource,
+    private val clock: Clock,
+    private val cacheTtl: Duration = DEFAULT_CACHE_TTL,
 ) : TvShowRepository {
     override suspend fun searchTvShows(
         query: String,
@@ -20,7 +31,27 @@ internal class TvShowRepositoryImpl(
         val normalizedQuery = query.trim()
         if (normalizedQuery.isEmpty()) return DomainResult.Success(emptyList())
 
-        return fetch(request = { remote.searchTvShows(normalizedQuery) }) { it.toDomain() }
+        val cached = cache.read(normalizedQuery)
+        currentCoroutineContext().ensureActive()
+        if (cached != null) {
+            val age = clock.now() - Instant.fromEpochMilliseconds(cached.updatedAtMillis)
+            if (age >= Duration.ZERO && age < cacheTtl) {
+                return DomainResult.Success(cached.shows)
+            }
+        }
+
+        val result = fetch(request = { remote.searchTvShows(normalizedQuery) }) { it.toDomain() }
+        if (result is DomainResult.Success) {
+            currentCoroutineContext().ensureActive()
+            cache.write(
+                query = normalizedQuery,
+                entry = SearchCacheEntry(
+                    shows = result.value,
+                    updatedAtMillis = clock.now().toEpochMilliseconds(),
+                ),
+            )
+        }
+        return result
     }
 
     override suspend fun getTvShowDetail(

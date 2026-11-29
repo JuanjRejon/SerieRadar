@@ -1,5 +1,6 @@
 package com.juanjoserejon.serieradar.data.repository
 
+import com.juanjoserejon.serieradar.data.local.FakeSearchCacheDataSource
 import com.juanjoserejon.serieradar.data.remote.RemoteResult
 import com.juanjoserejon.serieradar.data.remote.TvShowDataSource
 import com.juanjoserejon.serieradar.data.remote.dto.TvmazeImageDto
@@ -15,10 +16,18 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 class TvShowRepositoryImplTest {
     private val remote = mockk<TvShowDataSource>()
-    private val repository = TvShowRepositoryImpl(remote)
+    private val repository = TvShowRepositoryImpl(
+        remote = remote,
+        cache = FakeSearchCacheDataSource(),
+        clock = object : Clock {
+            override fun now(): Instant = Instant.fromEpochMilliseconds(0)
+        },
+    )
     private val detail = TvmazeShowDetailDto(
         id = 526,
         name = "The Office",

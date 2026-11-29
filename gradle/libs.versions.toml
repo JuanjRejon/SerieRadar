@@ -2,6 +2,7 @@
 # Build tools
 agp = "9.5.3"
 kotlin = "2.4.20"
+ksp = "2.3.14"
 
 # UI, navigation and lifecycle
 activityCompose = "1.13.0"
@@ -14,6 +15,9 @@ navigation = "2.10.2"
 okhttp = "5.5.1"
 retrofit = "3.0.0"
 serialization = "1.13.0"
+
+# Persistence
+room = "2.8.5"
 
 # Dependency injection
 koin = "4.2.2"
@@ -47,6 +51,10 @@ okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhtt
 retrofit-core = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 retrofit-converter-kotlinx-serialization = { group = "com.squareup.retrofit2", name = "converter-kotlinx-serialization", version.ref = "retrofit" }
 
+# Persistence
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+
 # Dependency injection
 koin-android = { group = "io.insert-koin", name = "koin-android", version.ref = "koin" }
 koin-androidx-compose = { group = "io.insert-koin", name = "koin-androidx-compose", version.ref = "koin" }
@@ -67,3 +75,4 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 koin-compiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koinCompiler" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

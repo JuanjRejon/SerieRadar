@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.koin.compiler)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
 }
 
 koinCompiler {
@@ -79,6 +80,10 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.converter.kotlinx.serialization)
+
+    // Persistence
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
 
     // Dependency injection
     implementation(libs.koin.android)

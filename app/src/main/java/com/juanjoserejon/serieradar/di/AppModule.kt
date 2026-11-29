@@ -1,6 +1,12 @@
 package com.juanjoserejon.serieradar.di
 
+import android.content.Context
+import androidx.room.Room
 import com.juanjoserejon.serieradar.BuildConfig
+import com.juanjoserejon.serieradar.data.local.SearchCacheDataSource
+import com.juanjoserejon.serieradar.data.local.room.SearchCacheDao
+import com.juanjoserejon.serieradar.data.local.room.SearchCacheDataSourceImpl
+import com.juanjoserejon.serieradar.data.local.room.SearchCacheDatabase
 import com.juanjoserejon.serieradar.data.remote.TvShowDataSource
 import com.juanjoserejon.serieradar.data.remote.TvShowDataSourceImpl
 import com.juanjoserejon.serieradar.data.remote.TvmazeApi
@@ -34,6 +40,9 @@ internal val appModule = module {
 
     single<TvmazeRateLimiter> { create(::TvmazeRateLimiter) }
     single<TvShowDataSource> { create(::TvShowDataSourceImpl) }
+    single<SearchCacheDatabase> { create(::createSearchCacheDatabase) }
+    single<SearchCacheDao> { create(::createSearchCacheDao) }
+    single<SearchCacheDataSource> { create(::SearchCacheDataSourceImpl) }
     single<TvShowRepository> { create(::TvShowRepositoryImpl) }
 
     factory<SearchTvShowsUseCase> { create(::SearchTvShowsUseCaseImpl) }
@@ -64,3 +73,11 @@ private fun createTvmazeApi(
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
         .create(TvmazeApi::class.java)
+
+private fun createSearchCacheDatabase(
+    context: Context,
+): SearchCacheDatabase = Room.inMemoryDatabaseBuilder(context, SearchCacheDatabase::class.java).build()
+
+private fun createSearchCacheDao(
+    database: SearchCacheDatabase,
+): SearchCacheDao = database.searchCacheDao()
