@@ -22,10 +22,10 @@ flowchart LR
 
 | Paquete | Responsabilidad |
 | --- | --- |
-| [`domain`](app/src/main/java/com/juanjoserejon/exampleapp/domain) | Modelos, `DomainResult`, `DomainError`, contrato del repositorio y casos de uso `SearchTvShowsUseCase` y `GetTvShowDetailUseCase`. Se puede probar en la JVM sin Android, red ni base de datos. |
-| [`data`](app/src/main/java/com/juanjoserejon/exampleapp/data) | `TvShowRepositoryImpl`, fuentes de datos remota y local, DTO de TVmaze, entidades de Room y mapeos. El repositorio decide cuándo usar caché o red y convierte los fallos a tipos de dominio. |
-| [`presentation`](app/src/main/java/com/juanjoserejon/exampleapp/presentation) | Pantallas, contratos MVI, ViewModels, navegación y tema. Los ViewModels llaman a casos de uso; los composables muestran su estado y envían acciones. |
-| [`di`](app/src/main/java/com/juanjoserejon/exampleapp/di) | Definiciones de Koin y fábricas para conectar las capas. Permite sustituir colaboradores en tests desde la configuración de inyección. |
+| [`domain`](app/src/main/java/com/juanjoserejon/serieradar/domain) | Modelos, `DomainResult`, `DomainError`, contrato del repositorio y casos de uso `SearchTvShowsUseCase` y `GetTvShowDetailUseCase`. Se puede probar en la JVM sin Android, red ni base de datos. |
+| [`data`](app/src/main/java/com/juanjoserejon/serieradar/data) | `TvShowRepositoryImpl`, fuentes de datos remota y local, DTO de TVmaze, entidades de Room y mapeos. El repositorio decide cuándo usar caché o red y convierte los fallos a tipos de dominio. |
+| [`presentation`](app/src/main/java/com/juanjoserejon/serieradar/presentation) | Pantallas, contratos MVI, ViewModels, navegación y tema. Los ViewModels llaman a casos de uso; los composables muestran su estado y envían acciones. |
+| [`di`](app/src/main/java/com/juanjoserejon/serieradar/di) | Definiciones de Koin y fábricas para conectar las capas. Permite sustituir colaboradores en tests desde la configuración de inyección. |
 
 ### Por qué un único módulo Gradle
 
@@ -33,7 +33,7 @@ flowchart LR
 
 ### Inyección de dependencias
 
-**Koin** permite declarar el grafo con un DSL de Kotlin y suministrar los colaboradores por constructor. [`MainApplication`](app/src/main/java/com/juanjoserejon/exampleapp/MainApplication.kt) inicia Koin con [`appModule`](app/src/main/java/com/juanjoserejon/exampleapp/di/AppModule.kt). El cliente HTTP, la base Room, las fuentes y el repositorio se comparten con `single`; los casos de uso sin estado se registran con `factory`. Cada destino resuelve su ViewModel con `koinViewModel()`.
+**Koin** permite declarar el grafo con un DSL de Kotlin y suministrar los colaboradores por constructor. [`MainApplication`](app/src/main/java/com/juanjoserejon/serieradar/MainApplication.kt) inicia Koin con [`appModule`](app/src/main/java/com/juanjoserejon/serieradar/di/AppModule.kt). El cliente HTTP, la base Room, las fuentes y el repositorio se comparten con `single`; los casos de uso sin estado se registran con `factory`. Cada destino resuelve su ViewModel con `koinViewModel()`.
 
 El **Koin Compiler Plugin** usa `compileSafety = true` para comprobar el grafo al compilar. El destino de detalle pasa el ID de la ruta a Koin con `parametersOf(...)`. `@InjectedParam` indica que ese argumento del ViewModel se recibe al abrir la ficha.
 
@@ -53,7 +53,7 @@ Cada pantalla sigue un flujo unidireccional (MVI):
 
 Las **corrutinas de Kotlin** conectan el `viewModelScope` con los casos de uso y las peticiones `suspend` de Retrofit. Esto permite cancelar la llamada HTTP desde la capa que controla la interacción del usuario.
 
-- Al cambiar la consulta, [`SearchViewModel`](app/src/main/java/com/juanjoserejon/exampleapp/presentation/search/SearchViewModel.kt) cancela el `Job` anterior. Si hay texto, sustituye enseguida el contenido por el estado de carga de la nueva búsqueda. El nuevo trabajo espera **300 ms** antes de consultar, para evitar una petición por cada tecla al escribir rápido.
+- Al cambiar la consulta, [`SearchViewModel`](app/src/main/java/com/juanjoserejon/serieradar/presentation/search/SearchViewModel.kt) cancela el `Job` anterior. Si hay texto, sustituye enseguida el contenido por el estado de carga de la nueva búsqueda. El nuevo trabajo espera **300 ms** antes de consultar, para evitar una petición por cada tecla al escribir rápido.
 - Solo un trabajo activo puede publicar su respuesta (`ensureActive()`). Una respuesta tardía queda descartada aunque el usuario vuelva a escribir el mismo texto.
 - Al limpiar la consulta, se cancela el trabajo en curso y se recupera el estado inicial. La cancelación se propaga sin convertirse en un error de interfaz.
 
@@ -70,13 +70,13 @@ Se eligió **TVmaze** porque ofrece búsqueda, detalle y pósteres sin requerir 
 
 **Retrofit** declara ambos endpoints como funciones `suspend` y codifica el parámetro `q` a partir del texto de búsqueda. **OkHttp** ejecuta las peticiones por HTTPS, permite su cancelación e identifica la app mediante `User-Agent`.
 
-**`kotlinx.serialization`** convierte el JSON en DTO con `@Serializable` y `@SerialName`. `ignoreUnknownKeys = true` permite que TVmaze añada campos sin romper el cliente. Los DTO se convierten a modelos de dominio en [los mapeos de Data](app/src/main/java/com/juanjoserejon/exampleapp/data/mapping/TvmazeMappers.kt), de modo que la interfaz no depende del formato de la API. En una lista deserializada, se conserva la primera coincidencia válida por ID y el orden de relevancia. Una lista realmente vacía es un resultado correcto; una lista no vacía con todas las filas inválidas se trata como `InvalidResponse`.
+**`kotlinx.serialization`** convierte el JSON en DTO con `@Serializable` y `@SerialName`. `ignoreUnknownKeys = true` permite que TVmaze añada campos sin romper el cliente. Los DTO se convierten a modelos de dominio en [los mapeos de Data](app/src/main/java/com/juanjoserejon/serieradar/data/mapping/TvmazeMappers.kt), de modo que la interfaz no depende del formato de la API. En una lista deserializada, se conserva la primera coincidencia válida por ID y el orden de relevancia. Una lista realmente vacía es un resultado correcto; una lista no vacía con todas las filas inválidas se trata como `InvalidResponse`.
 
 ### Caché por consulta
 
 **Room** aporta un DAO tipado y transacciones SQLite. Se usa una base **en memoria**, suficiente para conservar búsquedas durante el proceso de la app. **KSP** ejecuta el compilador de Room para generar la implementación del DAO y de la base.
 
-El [repositorio](app/src/main/java/com/juanjoserejon/exampleapp/data/repository/TvShowRepositoryImpl.kt) aplica la política:
+El [repositorio](app/src/main/java/com/juanjoserejon/serieradar/data/repository/TvShowRepositoryImpl.kt) aplica la política:
 
 1. Usa la misma consulta para la red y la caché: recorta espacios en los extremos y conserva mayúsculas y acentos. Las consultas en blanco no se envían.
 2. Si la entrada tiene menos de **3 minutos** desde la actualización exitosa, devuelve sus resultados sin llamar a TVmaze. Una respuesta `[]` también se guarda.
@@ -88,7 +88,7 @@ El TTL es configurable y el reloj se inyecta para comprobar la expiración y su 
 
 `DomainResult` distingue los éxitos de los fallos esperados. La capa de datos traduce los problemas de conexión, las respuestas inválidas y los errores HTTP a `DomainError`. Por ejemplo, un `404` de detalle muestra **«No se encontró la serie»**. Solo los errores `Recoverable` ofrecen **Reintentar**.
 
-[TVmaze documenta](https://www.tvmaze.com/api#rate-limiting) que admite al menos 20 peticiones cada 10 segundos por IP y puede devolver `429` si se supera ese ritmo. Ante un `429`, [`TvmazeRateLimiter`](app/src/main/java/com/juanjoserejon/exampleapp/data/remote/TvmazeRateLimiter.kt) aplica una pausa compartida entre búsqueda y detalle. Respeta `Retry-After` si es válido y aplica una pausa por defecto de tres segundos si no lo es o si falta. Usa un reloj monotónico para medir el plazo. El reintento es manual y la interfaz muestra un mensaje sin indicar el plazo. Las búsquedas con una entrada vigente siguen disponibles porque el repositorio lee la caché antes de recurrir a la red.
+[TVmaze documenta](https://www.tvmaze.com/api#rate-limiting) que admite al menos 20 peticiones cada 10 segundos por IP y puede devolver `429` si se supera ese ritmo. Ante un `429`, [`TvmazeRateLimiter`](app/src/main/java/com/juanjoserejon/serieradar/data/remote/TvmazeRateLimiter.kt) aplica una pausa compartida entre búsqueda y detalle. Respeta `Retry-After` si es válido y aplica una pausa por defecto de tres segundos si no lo es o si falta. Usa un reloj monotónico para medir el plazo. El reintento es manual y la interfaz muestra un mensaje sin indicar el plazo. Las búsquedas con una entrada vigente siguen disponibles porque el repositorio lee la caché antes de recurrir a la red.
 
 ### Pósteres
 
@@ -124,9 +124,9 @@ La suite comprueba los casos de uso, la integración con Retrofit usando respues
 
 | Test | Qué comprueba |
 | --- | --- |
-| [`SearchDetailNavigationTest`](app/src/androidTest/java/com/juanjoserejon/exampleapp/presentation/navigation/SearchDetailNavigationTest.kt) | Selección por ID entre series con el mismo título, carga de la ficha y conservación de la consulta y la lista al volver. |
-| [`SearchCacheDataSourceRoomTest`](app/src/androidTest/java/com/juanjoserejon/exampleapp/data/local/room/SearchCacheDataSourceRoomTest.kt) | Reemplazo de una entrada en Room con SQLite real, orden de resultados, marca de tiempo y distinción entre una entrada vacía y una ausente. |
-| [`SearchRetryTest`](app/src/androidTest/java/com/juanjoserejon/exampleapp/presentation/search/SearchRetryTest.kt) | Mensaje de error y botón **Reintentar** tras un fallo de conexión simulado. Tras reintentar la misma consulta, los resultados sustituyen al error. |
+| [`SearchDetailNavigationTest`](app/src/androidTest/java/com/juanjoserejon/serieradar/presentation/navigation/SearchDetailNavigationTest.kt) | Selección por ID entre series con el mismo título, carga de la ficha y conservación de la consulta y la lista al volver. |
+| [`SearchCacheDataSourceRoomTest`](app/src/androidTest/java/com/juanjoserejon/serieradar/data/local/room/SearchCacheDataSourceRoomTest.kt) | Reemplazo de una entrada en Room con SQLite real, orden de resultados, marca de tiempo y distinción entre una entrada vacía y una ausente. |
+| [`SearchRetryTest`](app/src/androidTest/java/com/juanjoserejon/serieradar/presentation/search/SearchRetryTest.kt) | Mensaje de error y botón **Reintentar** tras un fallo de conexión simulado. Tras reintentar la misma consulta, los resultados sustituyen al error. |
 
 Con un emulador o dispositivo conectado:
 
